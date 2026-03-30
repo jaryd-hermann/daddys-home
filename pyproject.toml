@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clap-launcher"
+version = "0.1.0"
+description = "Double clap to launch your dev environment. Like Tony Stark."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "sounddevice",
+    "numpy",
+    "questionary",
+    "click",
+]
+
+[project.scripts]
+clap = "clap.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["clap*"]
