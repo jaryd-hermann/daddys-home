@@ -8,8 +8,17 @@ Double clap near your Mac → your configured apps launch + JARVIS greets you.
 
 ## Install
 
+Recommended (handles PATH automatically):
+
 ```bash
-pip install clap-launcher
+brew install pipx && pipx ensurepath
+pipx install clap-launcher
+```
+
+Or with pip (you may need to add the install directory to your PATH):
+
+```bash
+pip3 install clap-launcher
 ```
 
 Or with the install script:

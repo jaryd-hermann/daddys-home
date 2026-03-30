@@ -19,10 +19,26 @@ if [ "$PYTHON_VERSION" -lt 9 ]; then
     exit 1
 fi
 
-# Install
-pip3 install clap-launcher --quiet
+# Prefer pipx (handles PATH automatically)
+if command -v pipx &>/dev/null; then
+    pipx install clap-launcher --quiet
+    echo "✅  clap installed via pipx!"
+else
+    pip3 install clap-launcher --quiet
 
-echo "✅  clap installed!"
+    # Check if clap is on PATH
+    if ! command -v clap &>/dev/null; then
+        PYTHON_BIN=$(python3 -c "import sysconfig; print(sysconfig.get_path('scripts', 'posix_user'))")
+        echo "⚠️  'clap' was installed to $PYTHON_BIN which is not on your PATH."
+        echo ""
+        echo "    Add it by running:"
+        echo "    echo 'export PATH=\"$PYTHON_BIN:\$PATH\"' >> ~/.zshrc && source ~/.zshrc"
+        echo ""
+    fi
+
+    echo "✅  clap installed!"
+fi
+
 echo ""
 echo "  Next steps:"
 echo "  1. Run 'clap setup'  — pick your apps"
