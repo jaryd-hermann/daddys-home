@@ -23,7 +23,6 @@ def _get_model():
 
     # Auto-download
     print("    Downloading speech model (one-time, ~40MB)...", flush=True)
-    from vosk import Model
     os.makedirs(os.path.expanduser("~/.clap"), exist_ok=True)
 
     import urllib.request
