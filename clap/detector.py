@@ -1,6 +1,7 @@
 import sounddevice as sd
 import numpy as np
 import time
+import threading
 
 
 class ClapDetector:
@@ -12,11 +13,11 @@ class ClapDetector:
         self.CHUNK = int(44100 * 0.05)  # 50ms chunks
         self.MIN_GAP = 0.15             # min seconds between claps
         self.MAX_GAP = 0.70             # max seconds between claps
-        self.cooldown = False
-        self.cooldown_duration = 1.5    # seconds before listening again
+        self.cooldown_until = 0         # timestamp when cooldown expires
+        self.COOLDOWN_DURATION = 5.0    # seconds before listening again
 
     def _callback(self, indata, frames, time_info, status):
-        if self.cooldown:
+        if time.time() < self.cooldown_until:
             return
         rms = np.sqrt(np.mean(indata ** 2))
         if rms > self.threshold:
@@ -33,11 +34,10 @@ class ClapDetector:
         self.last_clap_time = None
 
         if self.MIN_GAP <= gap <= self.MAX_GAP:
-            self.cooldown = True
-            self.on_double_clap()
-            # Reset cooldown after a delay
-            time.sleep(self.cooldown_duration)
-            self.cooldown = False
+            # Set cooldown immediately so no more callbacks fire
+            self.cooldown_until = now + self.COOLDOWN_DURATION
+            # Run callback in a separate thread so we don't block the audio stream
+            threading.Thread(target=self.on_double_clap, daemon=True).start()
         elif gap > self.MAX_GAP:
             # Too slow — treat second clap as first clap of new attempt
             self.last_clap_time = now
