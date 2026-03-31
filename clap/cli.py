@@ -18,7 +18,7 @@ def main():
 
 @main.command()
 def start():
-    """Start listening for double claps."""
+    """Start listening for double claps or 'daddy's home'."""
     config = load()
 
     if not config or not config.get("apps"):
@@ -27,18 +27,21 @@ def start():
 
     app_names = [p.split("/")[-1].replace(".app", "") for p in config["apps"]]
 
-    click.echo(f"\n👏  Listening for double clap...")
+    click.echo(f"\n👏  Listening for double clap or \"daddy's home\"...")
     click.echo(f"    Will open: {', '.join(app_names)}")
     click.echo(f"    Threshold: {config['threshold']}")
     click.echo(f"    Press Ctrl+C to stop\n")
 
-    def trigger():
-        click.echo("👏👏 Double clap detected! Launching...")
+    def trigger(source):
+        if source == "clap":
+            click.echo("👏👏 Double clap detected! Launching...")
+        else:
+            click.echo("🎤 \"Daddy's home!\" Launching...")
         launch(config)
 
     try:
         detector = ClapDetector(
-            on_double_clap=trigger,
+            on_trigger=trigger,
             threshold=config["threshold"]
         )
         detector.listen()

@@ -13,6 +13,7 @@ dependencies = [
     "numpy",
     "questionary",
     "click",
+    "vosk",
 ]
 
 [project.scripts]
